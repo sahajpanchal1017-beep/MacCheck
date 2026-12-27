@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MacCheck — See how your Mac is doing</title>
+  <meta name="description" content="MacCheck is a macOS menu bar app for CPU, memory, battery, storage, privacy, and security checks, with a download for Mac.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="favicon.svg" alt="">
+        MacCheck
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#learn">Learn more</a>
+        <a href="#download">Download</a>
+        <a class="btn btn-primary" href="downloads/MacCheck-1.0-macOS.zip" download>Download for Mac</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow">macOS menu bar utility</div>
+        <h1>Know what your Mac is doing, without the noise.</h1>
+        <p>MacCheck sits in the menu bar and shows CPU, memory, battery or storage, and the alerts that actually matter. Open it when you want the details. Leave it closed when you do not.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="downloads/MacCheck-1.0-macOS.zip" download>Download for macOS</a>
+          <a class="btn btn-secondary" href="#learn">Learn more</a>
+        </div>
+        <div class="hero-meta">
+          <span>Version 1.0</span>
+          <span>macOS 27.3 or later</span>
+          <span>Apple silicon</span>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="menu-bar">
+          <span>Fri 10:56 PM</span>
+          <span class="menu-pill">MacCheck</span>
+        </div>
+        <div class="popover">
+          <div class="side">
+            <strong>MacCheck</strong>
+            <span class="active">Home</span>
+            <span>Apps</span>
+            <span>Alerts</span>
+            <span>More</span>
+          </div>
+          <div class="panel">
+            <div class="banner">
+              <b>All good</b>
+              <div>CPU, memory, and temperature look comfortable.</div>
+            </div>
+            <div class="tiles">
+              <div class="tile"><small>CPU</small><strong>24%</strong></div>
+              <div class="tile"><small>Memory</small><strong>61%</strong></div>
+              <div class="tile"><small>Battery</small><strong>82%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <h2>A quieter way to watch your Mac</h2>
+        <p class="lead">The Home view stays simple. Charts, process details, and newer tools are one click away.</p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon">01</div>
+            <h3>Live vitals</h3>
+            <p>See CPU, memory, and battery at a glance. On Macs without a battery, the third tile shows storage instead.</p>
+          </article>
+          <article class="card">
+            <div class="icon">02</div>
+            <h3>Useful alerts</h3>
+            <p>Notifications are reserved for new login items, risky downloads, unknown camera or mic use, critical heat, low disk space, and sustained high CPU or memory.</p>
+          </article>
+          <article class="card">
+            <div class="icon">03</div>
+            <h3>Apps and Boost</h3>
+            <p>Review open apps by impact, quit what you do not need, and use Focus Boost to quiet non-critical alerts for 30 minutes.</p>
+          </article>
+          <article class="card">
+            <div class="icon">04</div>
+            <h3>Privacy history</h3>
+            <p>MacCheck keeps a local timeline of camera and microphone use, and names the app only when it can do so reliably.</p>
+          </article>
+          <article class="card">
+            <div class="icon">05</div>
+            <h3>Storage check</h3>
+            <p>See free and used disk space, review the largest items in Downloads, and reveal them in Finder. MacCheck never deletes files.</p>
+          </article>
+          <article class="card">
+            <div class="icon">06</div>
+            <h3>Weekly report</h3>
+            <p>Look back at the last 7 days of alerts, busiest apps, and battery health, then export a PDF if you want a copy.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="learn">
+      <div class="wrap learn">
+        <nav aria-label="Learn more">
+          <a href="#about">What it is</a>
+          <a href="#home">Home and details</a>
+          <a href="#alerts">Alerts</a>
+          <a href="#privacy">Privacy and files</a>
+          <a href="#extras">More tools</a>
+        </nav>
+        <div>
+          <article class="learn-block" id="about">
+            <h3>What MacCheck is</h3>
+            <p>MacCheck is a lightweight menu bar app. At rest it shows a shield icon. Hover to see CPU and memory, or click to open a landscape panel with Home, Apps, Alerts, and More.</p>
+          </article>
+          <article class="learn-block" id="home">
+            <h3>Home and details</h3>
+            <p>Home shows one status banner, three large tiles, and the latest alert when there is one. Click a tile to open its chart, last-hour history, network speeds, temperature, and the busiest app. Force Quit lives in those details.</p>
+          </article>
+          <article class="learn-block" id="alerts">
+            <h3>Alerts that stay useful</h3>
+            <p>MacCheck still watches USB devices, volumes, crash reports, system log errors, battery drain, and similar events. Those quieter items are logged without a notification unless you turn them on in Settings. Repeats group into one row, and you can ignore an app or item and undo that later.</p>
+          </article>
+          <article class="learn-block" id="privacy">
+            <h3>Privacy, files, and security</h3>
+            <ul>
+              <li>Security Checkup reports FileVault, Gatekeeper, SIP, and firewall status.</li>
+              <li>New LaunchAgents and LaunchDaemons can raise an alert.</li>
+              <li>Unsigned or quarantined installers and scripts in Downloads or /tmp are flagged.</li>
+              <li>Camera and microphone history stays on this Mac.</li>
+            </ul>
+          </article>
+          <article class="learn-block" id="extras">
+            <h3>More tools</h3>
+            <p>More opens one tool at a time: storage and Downloads, camera and mic history, Bluetooth battery levels for devices that report them, and the weekly report. Settings cover appearance, alert types, thresholds, and a global shortcut for opening the panel.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="wrap">
+        <h2>Download MacCheck</h2>
+        <p class="lead">Get the current Mac build, then open it from Applications. The app lives in the menu bar after launch.</p>
+        <div class="download-panel">
+          <article class="card">
+            <h3>MacCheck 1.0 for macOS</h3>
+            <p>Zip download of the menu bar app. After you unzip it, move MacCheck to Applications and open it.</p>
+            <p style="margin-top:18px">
+              <a class="btn btn-primary" href="downloads/MacCheck-1.0-macOS.zip" download>Download MacCheck-1.0-macOS.zip</a>
+            </p>
+            <div class="note">This build is signed for development, not notarized for the Mac App Store. If macOS blocks it, open System Settings → Privacy &amp; Security and choose Open Anyway.</div>
+          </article>
+          <article class="card">
+            <h3>Install</h3>
+            <ol class="steps">
+              <li>Download the zip on a Mac.</li>
+              <li>Unzip it and move MacCheck to Applications.</li>
+              <li>Open MacCheck. Look for the shield in the menu bar.</li>
+              <li>Allow notifications if you want important alerts.</li>
+            </ol>
+            <p>Requires macOS 27.3 or later on Apple silicon.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">MacCheck stays on your Mac. It monitors locally and never deletes files.</div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
