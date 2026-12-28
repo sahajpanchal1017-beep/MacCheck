@@ -41,7 +41,7 @@ Built with Swift 6 and SwiftUI.
 
 ## Getting started
 
-MacCheck targets macOS 26 and later and is built with Xcode.
+MacCheck targets macOS 27 or later on Apple silicon and is built with Xcode.
 
 1. Clone this repository.
 2. Open the `.xcodeproj` file in Xcode.
