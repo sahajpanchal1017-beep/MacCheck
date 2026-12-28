@@ -79,6 +79,7 @@ final class AppCoordinator: ObservableObject {
     private let hardwareFileGuard = HardwareFileGuard()
     private let logStreamService = LogStreamService()
     private let privacyWatcher = PrivacyWatcher()
+    private let microphoneInputMonitor = MicrophoneInputMonitor()
     private var consecutiveHighCPUTicks = 0
     private var consecutiveHighRAMTicks = 0
     private var lastAlertTimes: [String: Date] = [:]
@@ -134,6 +135,7 @@ final class AppCoordinator: ObservableObject {
         hardwareFileGuard.start(coordinator: self)
         logStreamService.start(coordinator: self)
         privacyWatcher.start(coordinator: self)
+        microphoneInputMonitor.start(coordinator: self)
         NotificationCenter.default.addObserver(forName: .macCheckSendTestAlert, object: nil, queue: .main) { [weak self] _ in
             let weakSelf = self
             Task { @MainActor in
@@ -158,6 +160,7 @@ final class AppCoordinator: ObservableObject {
                 weakSelf?.hardwareFileGuard.stop()
                 weakSelf?.logStreamService.stop()
                 weakSelf?.privacyWatcher.stop()
+                weakSelf?.microphoneInputMonitor.stop()
                 weakSelf?.flushWeeklyReport()
                 weakSelf?.timer?.invalidate()
                 weakSelf?.timer = nil
@@ -565,16 +568,32 @@ final class AppCoordinator: ObservableObject {
         PrivacyHistoryStore.save(privacyHistory)
     }
 
+    func recheckMicrophoneClients() {
+        microphoneInputMonitor.recheckSoon()
+    }
+
+    func updateSensorMicrophoneClients(_ clients: [PrivacySensorClient]) {
+        microphoneInputMonitor.updateSensorClients(clients)
+    }
+
     func recordPrivacyTransition(_ transition: PrivacyDeviceTransition) {
-        let appName = PrivacyAppNamer.reliableName(
+        let identity = PrivacyAppNamer.identity(
             pid: transition.pid,
             processPath: transition.processPath,
-            bundleID: transition.bundleID
+            bundleID: transition.bundleID,
+            displayName: transition.displayName
         )
+        let appName = identity.name
+        let bundleID = identity.bundleID ?? transition.bundleID
 
         switch transition.state {
         case .on:
-            if let index = privacyHistory.firstIndex(where: { $0.device == transition.device && $0.isActive }) {
+            if let index = privacyHistory.firstIndex(where: { entry in
+                entry.device == transition.device && entry.isActive && (
+                    matches(entry, name: appName, bundleID: bundleID, pid: transition.pid)
+                        || (entry.appName == "Unknown app" && appName != "Unknown app")
+                )
+            }) {
                 if privacyHistory[index].appName == "Unknown app", appName != "Unknown app" {
                     let current = privacyHistory[index]
                     privacyHistory[index] = PrivacyHistoryEntry(
@@ -583,7 +602,8 @@ final class AppCoordinator: ObservableObject {
                         appName: appName,
                         startedAt: current.startedAt,
                         endedAt: current.endedAt,
-                        offTimeUnknown: current.offTimeUnknown
+                        offTimeUnknown: current.offTimeUnknown,
+                        bundleID: bundleID
                     )
                     PrivacyHistoryStore.save(privacyHistory)
                 }
@@ -592,8 +612,8 @@ final class AppCoordinator: ObservableObject {
             evaluatePrivacyAccess(
                 device: transition.device.rawValue,
                 processName: appName,
-                processPath: transition.processPath,
-                bundleID: transition.bundleID,
+                processPath: identity.appPath ?? transition.processPath,
+                bundleID: bundleID,
                 pid: transition.pid
             )
             privacyHistory.insert(
@@ -603,12 +623,15 @@ final class AppCoordinator: ObservableObject {
                     appName: appName,
                     startedAt: transition.timestamp,
                     endedAt: nil,
-                    offTimeUnknown: false
+                    offTimeUnknown: false,
+                    bundleID: bundleID
                 ),
                 at: 0
             )
         case .off:
-            guard let index = privacyHistory.firstIndex(where: { $0.device == transition.device && $0.isActive }) else {
+            guard let index = privacyHistory.firstIndex(where: { entry in
+                entry.device == transition.device && entry.isActive && matches(entry, name: appName, bundleID: bundleID, pid: transition.pid)
+            }) else {
                 return
             }
             privacyHistory[index].endedAt = transition.timestamp
@@ -619,6 +642,19 @@ final class AppCoordinator: ObservableObject {
             privacyHistory = Array(privacyHistory.prefix(120))
         }
         PrivacyHistoryStore.save(privacyHistory)
+    }
+
+    private func matches(_ entry: PrivacyHistoryEntry, name: String, bundleID: String?, pid: pid_t) -> Bool {
+        if let bundleID, let entryBundle = entry.bundleID {
+            return bundleID == entryBundle
+        }
+        if name != "Unknown app", entry.appName != "Unknown app" {
+            return entry.appName == name
+        }
+        if pid > 0, name == "Unknown app", entry.appName == "Unknown app" {
+            return true
+        }
+        return entry.appName == name
     }
 
     func evaluateLowDiskAlert() {
@@ -778,9 +814,17 @@ final class AppCoordinator: ObservableObject {
     func evaluatePrivacyAccess(device: String, processName: String, processPath: String, bundleID: String?, pid: pid_t = 0) {
         let appName = PrivacyAppNamer.reliableName(pid: pid, processPath: processPath, bundleID: bundleID)
         let resolvedName = appName == "Unknown app" ? (processName.isEmpty ? "Unknown app" : processName) : appName
-        let signaturePath = signingPath(for: processPath)
-        let signature = signaturePath.isEmpty ? "Unsigned" : ProcessSignature.status(forPath: signaturePath)
-        let unknownOrUnsigned = appName == "Unknown app" || signature == "Unsigned"
+        let lookedUpPath = processPath.isEmpty
+            ? (bundleID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)?.path } ?? "")
+            : processPath
+        let signaturePath = signingPath(for: lookedUpPath)
+        let signature: String
+        if signaturePath.isEmpty {
+            signature = resolvedName == "Unknown app" ? "Unsigned" : "Signed"
+        } else {
+            signature = ProcessSignature.status(forPath: signaturePath)
+        }
+        let unknownOrUnsigned = resolvedName == "Unknown app" || signature == "Unsigned"
         let body = "\(device) started by \(resolvedName)."
 
         if unknownOrUnsigned {
@@ -2260,6 +2304,11 @@ struct MoreTab: View {
                             Text(entry.device.rawValue)
                                 .font(.caption.weight(.semibold))
                             Spacer()
+                            if let icon = PrivacyAppNamer.icon(for: entry) {
+                                Image(nsImage: icon)
+                                    .resizable()
+                                    .frame(width: 14, height: 14)
+                            }
                             Text(entry.appName)
                                 .font(.caption)
                                 .foregroundStyle(theme.secondaryTextColor)
