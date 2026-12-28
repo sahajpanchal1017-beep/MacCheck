@@ -7,6 +7,7 @@
   <meta name="description" content="MacCheck is a macOS menu bar app for CPU, memory, battery, storage, privacy, and security checks, with a download for Mac.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="demo.css">
 </head>
 <body>
   <header class="nav">
@@ -39,32 +40,12 @@
           <span>macOS 27 or later on Apple silicon</span>
         </div>
       </div>
+    </section>
 
-      <div class="stage" aria-hidden="true">
-        <div class="menu-bar">
-          <span>Fri 10:56 PM</span>
-          <span class="menu-pill">MacCheck</span>
-        </div>
-        <div class="popover">
-          <div class="side">
-            <strong>MacCheck</strong>
-            <span class="active">Home</span>
-            <span>Apps</span>
-            <span>Alerts</span>
-            <span>More</span>
-          </div>
-          <div class="panel">
-            <div class="banner">
-              <b>All good</b>
-              <div>CPU, memory, and temperature look comfortable.</div>
-            </div>
-            <div class="tiles">
-              <div class="tile"><small>CPU</small><strong>24%</strong></div>
-              <div class="tile"><small>Memory</small><strong>61%</strong></div>
-              <div class="tile"><small>Battery</small><strong>82%</strong></div>
-            </div>
-          </div>
-        </div>
+    <section class="mcd-demo-section" aria-label="Interactive MacCheck demo">
+      <p class="mcd-demo-label">Interactive demo with sample data. Nothing on your computer is read.</p>
+      <div class="mcd-scale-outer" id="mcd-scale-outer">
+        <div class="mcd-desktop" id="mcd-desktop"></div>
       </div>
     </section>
 
@@ -152,7 +133,7 @@
         <p class="lead">Get the current Mac build, then open it from Applications. The app lives in the menu bar after launch.</p>
         <div class="download-panel">
           <article class="card">
-            <h3>MacCheck 1.0 for macOS</h3>
+            <h3>MacCheck 1.1 for macOS</h3>
             <p>Zip download of the menu bar app. After you unzip it, move MacCheck to Applications and open it.</p>
             <p class="download-action">
               <a class="btn btn-primary" href="https://github.com/sahajpanchal1017-beep/MacCheck/releases/latest/download/MacCheck.zip">Download for Mac</a>
@@ -180,5 +161,6 @@
     <div class="wrap">MacCheck stays on your Mac. It monitors locally and never deletes files.</div>
   </footer>
   <script src="app.js"></script>
+  <script src="demo.js"></script>
 </body>
 </html>
